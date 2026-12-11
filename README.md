@@ -196,6 +196,19 @@ python tools/gen_symbols.py --verify  # 不写文件，校验头文件与当前�
 python tools/import_audit.py
 ```
 
+## 从 PDB 反查结构
+
+`pdb_layout.py` 只按精确名字打印成员偏移；另外两个工具补上它答不了的问题：
+
+```sh
+python tools/find_type.py TextHistory   # 名字记不准：按子串搜全部 class/struct/union
+python tools/type_at.py 0x2D360         # 成员是 TArray/指针：把 type index 展开成名字
+```
+
+`type_at.py` 会展开一层 `LF_ARRAY` / `LF_POINTER` / `LF_MODIFIER`，
+所以 `pdb_layout.py` 打印出的 `type 0x...` 能直接喂进去。两者都是纯读，
+和 `pdb_layout.py` 共用同一个 PDB 定位逻辑。
+
 ## 仓库结构
 
 ```
@@ -204,6 +217,7 @@ sdk/             C ABI 头文件与插件 CMake 辅助
 examples/        base-plugin、hello-plugin
 tests/           单元测试与 Wine smoke test
 tools/           gamepaths / gen_symbols / import_audit / deploy / package
+                 / pdb_layout / find_type / type_at
 docs/            architecture、plugin-sdk
 cmake/           MinGW UCRT 交叉编译工具链
 ```
